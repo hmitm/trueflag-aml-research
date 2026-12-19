@@ -1,0 +1,54 @@
+{
+  "version": "csv_followup_v1",
+  "protocol_version": "provisional_sar_60_20_20_v1",
+  "seed": 20261004,
+  "accepted_consensus": {
+    "route": "B",
+    "unit": "alert/case",
+    "priority_policy_origin": "project-defined, not official DataRobot score interpretation",
+    "standard_priority_scores": [
+      0,
+      1,
+      2
+    ],
+    "high_priority_scores": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "unknown_priority_action": "flag as Unknown; no silent Standard assignment",
+    "coverage_high_priority_retention_override": true,
+    "balanced_high_priority_retention_override": false,
+    "efficiency_high_priority_retention_override": false,
+    "shared_scorer_retention_rule": "p >= t",
+    "threshold_order": "t_Coverage <= t_Balanced <= t_Efficiency",
+    "equal_thresholds_and_identical_outcomes_allowed": true,
+    "mode_implementation": "not authorized in this audit",
+    "numerical_acceptance_targets": null,
+    "income_handling": {
+      "status": "undecided",
+      "selected_method": null,
+      "options": [
+        "training_fold_imputation",
+        "native_missing_value_handling",
+        "complete_case_training"
+      ],
+      "income_kept_in_baseline": true
+    },
+    "csrNotes_in_core_baseline": false,
+    "zone_identifier_status": "resolved: intentionally removed by user"
+  },
+  "partition": {
+    "model_development": 0.6,
+    "policy_development": 0.2,
+    "reserved_final_evaluation": 0.2,
+    "stratify": "SAR only",
+    "order": "source_record_number ascending before both train_test_split calls",
+    "procedure": "reserve final 20%; reserve policy 25% of remaining 80%; identical fixed seed in both calls",
+    "grouping": "Exact canonical structured predictor equality, excluding SAR, csrNotes, constants and provenance; missing income stays distinct from zero",
+    "status": "provisional",
+    "multiple_seeds_allowed": false
+  },
+  "expected_cleaned_sha256": "17244da02f7262bdf3c3b582671fa4d3675681489c1dfc23f1ae23e415da173f"
+}

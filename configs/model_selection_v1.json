@@ -1,0 +1,184 @@
+{
+  "categorical_columns": [
+    "state",
+    "kycRiskScore"
+  ],
+  "version": "model_selection_reproduction_v1",
+  "folds": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 20261018,
+    "stratification": "SAR x priority_group",
+    "order": "source_record_number ascending",
+    "duplicate_rule": "Reuse recorded groups; require singleton groups for approved ordinary StratifiedKFold; stop if violated"
+  },
+  "primary_seed": 20261004,
+  "mlp_sensitivity_seeds": [
+    20261005,
+    20261006
+  ],
+  "priority": {
+    "Standard": [
+      0,
+      1,
+      2
+    ],
+    "High": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "unsupported": "fail explicitly, never assign Standard",
+    "meaning": "Project-defined priority, not official DataRobot score bands"
+  },
+  "preprocessing": {
+    "categories": "Train-fitted dense one-hot state and kycRiskScore, handle_unknown=ignore",
+    "LR_MLP": "Training-fitted numeric StandardScaler; income median imputation then StandardScaler; separate income MissingIndicator(features=all)",
+    "RF_HGB": "Unscaled numeric inputs; native NaN income, no imputation",
+    "excluded": "Use existing 27-predictor contract; no SAR, notes, constants, technical IDs, split or derived priority columns",
+    "global_income_decision": "Unresolved; these are experiment-specific pipelines"
+  },
+  "models": {
+    "LR": {
+      "C": 1.0,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "tol": 0.0001,
+      "class_weight": null,
+      "random_state": 20261004
+    },
+    "RF": {
+      "n_estimators": 300,
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "max_features": "sqrt",
+      "bootstrap": true,
+      "class_weight": null,
+      "random_state": 20261004,
+      "n_jobs": 1
+    },
+    "HGB": {
+      "loss": "log_loss",
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "l2_regularization": 0.0,
+      "categorical_features": null,
+      "early_stopping": false,
+      "validation_fraction": null,
+      "class_weight": null,
+      "random_state": 20261004
+    },
+    "MLP": {
+      "hidden_layer_sizes": [
+        64,
+        32
+      ],
+      "activation": "relu",
+      "solver": "adam",
+      "alpha": 0.01,
+      "batch_size": 128,
+      "learning_rate": "constant",
+      "learning_rate_init": 0.001,
+      "shuffle": true,
+      "early_stopping": false,
+      "max_iter": 1,
+      "tol": 0.0001,
+      "n_iter_no_change": 201,
+      "beta_1": 0.9,
+      "beta_2": 0.999,
+      "epsilon": 1e-08
+    }
+  },
+  "compatibility": {
+    "LR": "sklearn 1.9 l1_ratio=0 implements pure L2; reuse existing lbfgs implementation without deprecated penalty argument",
+    "MLP": "partial_fit performs one epoch; freshly seeded RandomState advances continuously across epochs; Adam state retained only within a fit; fresh state for every refit",
+    "tree_nan": "Require estimator allow_nan capability and verify unchanged NaNs after preprocessing"
+  },
+  "mlp_duration": {
+    "inner_train_fraction": 0.85,
+    "inner_stopping_fraction": 0.15,
+    "inner_seed": "20261018 + outer fold number (1..5), same across all estimator seeds",
+    "stratification": "SAR x priority_group",
+    "max_epochs": 200,
+    "patience": 20,
+    "min_improvement": 0.0001,
+    "criterion": "sklearn log_loss on inner stopping set",
+    "qualifying_rule": "loss < previous best qualifying loss - min_improvement; first finite epoch qualifies",
+    "refit": "Fresh preprocessing and estimator on all outer-training rows for best qualifying epoch count",
+    "final_refit_epochs": "ceiling of median selected epoch across primary five folds"
+  },
+  "metrics": {
+    "average_precision": "sklearn.metrics.average_precision_score; not trapezoidal PR-AUC",
+    "classification_threshold": 0.5,
+    "fold_std": "sample standard deviation ddof=1, descriptive, not confidence interval",
+    "review_reduction": "successfully dismissed / all evaluated",
+    "overall_sar_capture": "successfully retained SAR positive / all SAR positive",
+    "high_priority_sar_capture": "successfully retained High SAR positive / all High SAR positive",
+    "zero_denominator": "undefined/null",
+    "failure": "manual review, no dismissal or successful capture credit; incomplete candidate ineligible",
+    "classification_failure": "Classification/ranking statistics describe scored subset with n_failed explicit; operational capture retains all records in denominators"
+  },
+  "policy_targets": {
+    "Efficiency": {
+      "review_reduction": 0.6,
+      "high_priority_sar_capture": 0.9,
+      "overall_sar_capture": 0.9
+    },
+    "Balanced": {
+      "review_reduction": 0.5,
+      "high_priority_sar_capture": 0.95,
+      "overall_sar_capture": 0.95
+    },
+    "Coverage": {
+      "review_reduction": 0.4,
+      "high_priority_sar_capture": 1.0,
+      "overall_sar_capture": 0.95
+    }
+  },
+  "threshold_selection": {
+    "population": "Pooled development OOF, primary seeds only",
+    "retention": "p >= threshold",
+    "scan": "Distinct observed valid scores plus 0 and nextafter(1,+infinity)",
+    "ties": "Never split equal scores; identical retention decisions choose smallest threshold",
+    "Efficiency_Balanced": "Maximize review reduction subject to both capture floors; then check reduction target",
+    "Coverage": "Balanced threshold plus all successfully processed High records"
+  },
+  "model_selection": {
+    "eligibility": "All three policies meet every point-estimate target and all five fits complete without scoring failure",
+    "order": [
+      "highest Balanced review reduction",
+      "highest mean fold average precision",
+      "LR",
+      "HGB",
+      "RF",
+      "MLP"
+    ],
+    "no_eligible": "Stop before final evaluation; no target relaxation"
+  },
+  "final_evaluation": {
+    "population": 4000,
+    "selected_primary_seed_only": true,
+    "freeze_before_access": true,
+    "refit_development_rows": 6000,
+    "no_retuning": true,
+    "capture_intervals": "two-sided 95% Wilson; lower bounds not acceptance criteria",
+    "references": [
+      "Review-all",
+      "KYC-only: retain High, dismiss Standard"
+    ],
+    "policy_confusion": "retain = positive; for no failures policy recall equals overall SAR capture"
+  },
+  "explanation": {
+    "method": "Permutation importance of original predictors before preprocessing on saved selected development-fold models",
+    "scoring": "average_precision",
+    "repeats": 10,
+    "seed": "20261018 + fold number (1..5)",
+    "refitting": false,
+    "meaning": "Global development model reliance, not causal or individual-score attribution; correlated predictors may mask or redistribute reliance"
+  }
+}

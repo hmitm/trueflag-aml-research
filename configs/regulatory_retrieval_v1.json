@@ -1,0 +1,19 @@
+{
+  "version": "regulatory_retrieval_v1",
+  "algorithm": "existing_BM25",
+  "k1": 1.5,
+  "b": 0.75,
+  "top_k": 5,
+  "index_fields": [
+    "title",
+    "section",
+    "text",
+    "footnotes.text"
+  ],
+  "tokenization": "Existing lowercase [a-z0-9]+ tokens with sklearn ENGLISH_STOP_WORDS; stable corpus-order ties",
+  "context_policy": "One explicit context-link hop and source parents from each ranked hit; linked passages also include their source parents; no recursive update expansion. Full returned text and footnotes are serialized.",
+  "scoring": "Required evidence units; any frozen equivalent alternative satisfies one unit; top5 plus actually delivered context is primary; seed-only diagnostic is also reported. Unsupported questions have no accuracy score.",
+  "parameter_search": false,
+  "generation": false,
+  "reference_status": "Developer-authored exploratory evaluation, not independent or expert-validated"
+}

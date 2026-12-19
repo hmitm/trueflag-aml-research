@@ -1,0 +1,135 @@
+{
+  "version": "bounded_model_refinement_v1",
+  "primary_seed": 20261004,
+  "additional_winner_seeds": [
+    20261005,
+    20261006
+  ],
+  "baseline_map": {
+    "LR_base": "LR",
+    "RF_base": "RF",
+    "HGB_base": "HGB",
+    "MLP_base": "MLP"
+  },
+  "candidates": {
+    "RF_leaf1": {
+      "family": "RF",
+      "changes": {
+        "min_samples_leaf": 1
+      }
+    },
+    "RF_leaf10": {
+      "family": "RF",
+      "changes": {
+        "min_samples_leaf": 10
+      }
+    },
+    "MLP_small": {
+      "family": "MLP",
+      "changes": {
+        "hidden_layer_sizes": [
+          32,
+          16
+        ]
+      }
+    },
+    "MLP_large": {
+      "family": "MLP",
+      "changes": {
+        "hidden_layer_sizes": [
+          128,
+          64
+        ]
+      }
+    },
+    "MLP_alpha_0p001": {
+      "family": "MLP",
+      "changes": {
+        "alpha": 0.001
+      }
+    },
+    "MLP_alpha_0p1": {
+      "family": "MLP",
+      "changes": {
+        "alpha": 0.1
+      }
+    },
+    "MLP_seed_ensemble": {
+      "family": "ensemble",
+      "changes": {},
+      "member_configuration": "Unchanged MLP_base",
+      "member_seeds": [
+        20261004,
+        20261005,
+        20261006
+      ],
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "combination": "Arithmetic mean of aligned probabilities; no member refitting for OOF"
+    },
+    "TabResNet_small": {
+      "family": "TabResNet",
+      "changes": {}
+    }
+  },
+  "residual_network": {
+    "width": 64,
+    "blocks": 2,
+    "dropout": 0.1,
+    "input": "Linear(input_dim,64); same train-fitted MLP preprocessing, cast float32",
+    "block": "x + Dropout(Linear(Dropout(ReLU(Linear(LayerNorm(x))))))",
+    "head": "LayerNorm(64) -> ReLU -> Linear(64,1)",
+    "loss": "BCEWithLogitsLoss(reduction=mean), unweighted",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "batch_size": 128,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 1,
+    "initialization": "PyTorch default, manual_seed once for each fresh model",
+    "shuffling": "Independent torch.Generator seeded once per fit, advancing randperm each epoch",
+    "dropout_rng": "Advancing global CPU RNG, seeded once at fresh initialization",
+    "validation": "eval mode; BCEWithLogitsLoss, no dropout",
+    "stopping": "Same frozen inner splits, 200 epochs, patience20, qualifying loss improvement >0.0001",
+    "deterministic_algorithms": true
+  },
+  "selection": {
+    "eligibility": "All five primary folds successful, 6000 valid OOF scores, all existing policy targets met",
+    "primary": "Highest integer Balanced dismissed-case count",
+    "secondary": "Highest mean outer-fold sklearn AP",
+    "ap_tie_tolerance": 1e-12,
+    "tie_order": [
+      "LR_base",
+      "HGB_base",
+      "RF_base",
+      "MLP_base",
+      "RF_leaf1",
+      "RF_leaf10",
+      "MLP_small",
+      "MLP_large",
+      "MLP_alpha_0p001",
+      "MLP_alpha_0p1",
+      "MLP_seed_ensemble",
+      "TabResNet_small"
+    ],
+    "F2_in_selection": false,
+    "no_eligible": "Stop final stage without relaxation"
+  },
+  "metrics_extension": {
+    "positive_class": 1,
+    "f2_beta": 2,
+    "F1": "2*TP/(2*TP+FN+FP)",
+    "F2": "5*TP/(5*TP+4*FN+FP)",
+    "zero_division": 0,
+    "classification_population": "Successfully scored cases only; operational SAR capture remains failure-inclusive",
+    "fold_std": "sample SD ddof=1, descriptive"
+  },
+  "folds": "Reuse exact recorded outer/inner manifest rows; no new partition draws",
+  "row_order": "source_record_number ascending before training-time shuffle",
+  "sensitivity": "Only a newly trained single-model winner gets two fixed additional seeds; persist primary choice first; diagnostic thresholds never replace primary thresholds",
+  "final": "After sensitivity, freeze scorer/epochs/thresholds; RF_base unchanged reuses all saved final artifacts; otherwise only selected scorer is refitted/scored"
+}
