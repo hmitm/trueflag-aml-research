@@ -57,3 +57,9 @@ The first checks arithmetic and consistency across the saved summaries. The seco
 - [Policy examples, local attribution and global permutation importance](docs/interpretation.md)
 - [Development policies](results/development_policy_metrics.csv), [pooled development diagnostics](results/pooled_classification.csv) and [evaluation diagnostics at 0.5](results/final_default_classification.csv)
 - [Research code](src/trueflag/) and [data provenance and notices](data/README.md)
+
+## Copyright & Attribution
+
+© 2026 Zheng. This notice covers only [my original contributions](CONTRIBUTIONS.md) to the Penn State AI 894 Team 3 capstone and this portfolio. Please ask before reusing or redistributing my code or writing.
+
+The study used [DataRobot’s synthetic AML dataset](data/README.md). This repository shares aggregate results and independently generated demo cases. It does not include the original records or grant rights to teammates’ work or third-party materials.
