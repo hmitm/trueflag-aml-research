@@ -6,7 +6,7 @@
 
 In the 4,000-alert evaluation, **Balanced reduced the review queue by 74.90%** and retained **400 of 410 SAR-positive alerts**, including all 56 high-priority positives. Ten SAR-positive alerts fell outside the queue.
 
-I’m Zheng Tang. This is my part of the Penn State AI 894 Team 3 capstone. I prepared the data, compared models, evaluated the routing rules and built the interface for inspecting individual scores.
+I’m Zheng. This is my part of the Penn State AI 894 Team 3 capstone. I prepared the data, compared models, evaluated the routing rules and built the interface for inspecting individual scores.
 
 ## Explore the case workspace
 
