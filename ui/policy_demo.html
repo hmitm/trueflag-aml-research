@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TrueFlag | Policy simulator</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #122f44;
+  --muted: #496273;
+  --accent: #006b61;
+  --line: #d4e0e2;
+  --paper: #f5f8f8;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+header { background: white; border-bottom: 1px solid var(--line) }
+.wrap { width: min(1060px, 92%); margin: auto }
+.bar, .brand, .local, .head, .reset, .eyebrow, .band, footer { display: flex; align-items: center }
+.bar, .head, .band { justify-content: space-between; gap: 8px }
+.bar { min-height: 68px }
+.brand { gap: 9px; font-weight: 760; font-size: 1.32rem; letter-spacing: -.05em }
+.local, .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; gap: 9px }
+.local { color: var(--accent) }
+.local::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #00897a }
+.intro { padding: clamp(22px, 3.5vw, 45px) 0 26px }
+h1 { font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.045em; line-height: 1.12; margin-bottom: 10px }
+.intro p, .hint, footer { color: var(--muted) }
+.grid { display: grid; grid-template-columns: minmax(300px, .76fr) minmax(0, 1.32fr); gap: 22px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 4px 10px #13354905 }
+.inputs { padding: clamp(16px, 2.3vw, 28px); display: flex; flex-direction: column; gap: 21px }
+h2 { font-size: 1.16rem; letter-spacing: -.02em; line-height: 1.25 }
+input, button, select { font: inherit; color: inherit }
+button, select { cursor: pointer }
+button { background: transparent; border: 0; padding: 0 }
+.reset { color: var(--accent); font-size: .86rem; font-weight: 650; gap: 6px; min-height: 38px }
+.reset:hover { text-decoration: underline }
+label { display: block; font-weight: 650; font-size: .91rem; margin-bottom: 7px }
+input, select { width: 100%; background: #fff; padding: 10px 12px; border: 1px solid #9aafb6; border-radius: 8px; min-height: 46px }
+input, .threshold { font-variant-numeric: tabular-nums }
+input { font-size: 1.08rem; font-weight: 550 }
+:focus-visible { outline: 3px solid #237596; outline-offset: 3px }
+.hint, .error, .band { font-size: .84rem; line-height: 1.45 }
+.hint, .error { margin-top: 7px }
+input[aria-invalid="true"] { border-color: #b44819 }
+.error { color: #9a3604; font-weight: 600 }
+.band { border-top: 1px solid var(--line); padding-top: 18px; margin-top: auto }
+#priority { padding: 4px 12px; border-radius: 20px; color: var(--accent); background: #e7f5f1; font-weight: bold }
+#priority[data-level="High"] { background: #faedce; color: #7e4700 }
+#priority[data-level="Unknown"] { color: #4d6471; background: #edf2f4 }
+.compare { min-width: 0 }
+.result { position: relative; padding: 24px 28px; border-radius: 17px 17px 0 0; background: var(--ink); color: white; overflow-wrap: anywhere }
+.eyebrow { color: #89e3d2; margin-bottom: 7px }
+.eyebrow::before { content: ""; width: 19px; height: 2px; background: currentColor }
+.result[data-state="failed"] .eyebrow { color: #ffcf87 }
+#outcome { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 700 }
+#explanation { margin-top: 10px; color: #e0edf3; font-size: .94rem }
+.options { padding: 22px 26px 26px }
+.list { display: grid; margin-top: 16px; gap: 9px }
+.mode { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; text-align: left }
+.mode::before { content: ""; width: 14px; height: 14px; border: 1.5px solid #8099a4; border-radius: 50%; background: white }
+.mode:hover { border-color: var(--accent) }
+.mode[aria-pressed="true"] { background: #edf9f6; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.mode[aria-pressed="true"]::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px white }
+.name { display: block; font-weight: 700 }
+.threshold, .rule { display: block; font-size: .8rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere }
+.decision { font-size: .87rem; font-weight: 700; color: var(--muted); text-align: right }
+.mode[data-state="retain"] .decision { color: var(--accent) }
+.mode[data-state="failed"] .decision { color: #973701 }
+footer { color: var(--muted); align-items: flex-start; gap: 10px; margin: 22px 2px 34px; font-size: .89rem }
+footer svg { flex: none; margin-top: 2px }
+@media(max-width: 960px) {
+  .grid { gap: 14px }
+  .options, .result { padding: 20px }
+  .mode { grid-template-columns: auto 1fr; gap: 4px 10px }
+  .decision { grid-column: 2; text-align: left }
+}
+@media(max-width: 760px) {
+  .wrap { width: min(95%, 540px); padding: 0 5px }
+  .grid { display: block }
+  .compare { margin-top: 15px }
+  .bar { min-height: 56px }
+  .intro { padding: 22px 1px 17px }
+  .intro p { font-size: .94rem }
+  .inputs { gap: 14px; padding: 14px 17px 18px }
+  .band { padding-top: 12px }
+  .result, .options { padding: 18px 16px }
+  .mode { padding: 11px 10px }
+  .threshold { font-size: .78rem }
+  .local { font-size: .65rem }
+  .head { flex-wrap: wrap }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true">
+        <path fill="#006b61" d="M3 3h26l-6 9 6 9H3z"/>
+        <path fill="#79daca" d="M3 21h16L3 31z"/>
+        <path d="m9 12 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      TrueFlag
+    </div>
+    <span class="local">Offline demo</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Compare review policies</h1>
+    <p>Illustrative policy simulator: fictional examples, not study predictions</p>
+  </div>
+  <noscript>Enable JavaScript in this file to compare policies.</noscript>
+  <div class="grid">
+    <section class="panel inputs" aria-labelledby="input-title">
+      <div class="head">
+        <h2 id="input-title">Example inputs</h2>
+        <button class="reset" id="reset" type="button" aria-label="Reset example">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3 9a7 7 0 1 1 1.5 6"/></svg>
+          Reset
+        </button>
+      </div>
+      <div>
+        <label for="example">Starting example</label>
+        <select id="example" autocomplete="off"></select>
+      </div>
+      <div>
+        <label for="score">Alert score</label>
+        <input type="text" id="score" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Enter a score" aria-describedby="score-help score-error">
+        <p class="hint" id="score-help">Use a number from 0 to 1. All three policies use this same score.</p>
+        <p class="error" id="score-error" hidden></p>
+      </div>
+      <div>
+        <label for="kyc">Know Your Customer (KYC) level</label>
+        <input type="text" id="kyc" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Enter a level" aria-describedby="kyc-help kyc-error">
+        <p class="hint" id="kyc-help">0–2 is Standard. 3–6 is High. These bands are specific to this project.</p>
+        <p class="error" id="kyc-error" hidden></p>
+      </div>
+      <div class="band">Priority <span id="priority"></span></div>
+    </section>
+    <section class="panel compare" aria-labelledby="compare-title">
+      <div class="result" id="result" role="status" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow" id="active"></div>
+        <div id="outcome"></div>
+        <p id="explanation"></p>
+      </div>
+      <div class="options">
+        <h2 id="compare-title">Policy comparison</h2>
+        <p class="hint">Select a policy to see why it gives that result. A score equal to the threshold qualifies for review.</p>
+        <div class="list" id="modes" role="group" aria-label="Choose a policy"></div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v6M10 5v2"/></svg>
+    <p>This simulator applies routing rules only. No model runs here. Dismissal removes an alert from the simulated queue. No case is closed automatically.</p>
+  </footer>
+</main>
+<!-- Fictional inputs written for this demonstration. No study observations. -->
+<script id="examples" type="application/json">
+[
+  {"name":"Between thresholds","score":0.17,"kyc":2,"mode":"Balanced"},
+  {"name":"High priority","score":0.08,"kyc":4,"mode":"Coverage"},
+  {"name":"Missing score","score":null,"kyc":4,"mode":"Coverage"}
+]
+</script>
+<script id="thresholds" type="application/json">
+{
+  "Efficiency":"0.19088491043724937",
+  "Balanced":"0.16040515630453706",
+  "Coverage":"0.16040515630453706"
+}
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const examples = JSON.parse(byId("examples").textContent);
+const thresholds = JSON.parse(byId("thresholds").textContent);
+const picker = byId("example");
+const buttons = new Map();
+let activeMode;
+
+// Accept decimal text only. Check the exact range and integrality before
+// converting to the same binary floating-point values as the Python rule.
+function readValue(text, isKyc) {
+  const value = text.trim();
+  const match = /^([+-]?)(\d*\.?\d+|\d+\.)(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match) return null;
+  const [whole, fraction = ""] = match[2].split(".");
+  const digits = (whole + fraction).replace(/^0+/, "");
+  if (!digits) return 0;
+  const decimalPlaces = fraction.length - Number(match[3] || "0");
+  const position = digits.length - decimalPlaces;
+  if (match[1] === "-" || position > 1) return null;
+  const integral = position === 1 && /^0*$/.test(digits.slice(1));
+  if (isKyc && (!integral || Number(digits[0]) > 6)) return null;
+  if (!isKyc && position === 1 && (!integral || digits[0] !== "1")) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function evaluate(score, kyc, mode) {
+  if (score === null || kyc === null) {
+    return {state: "failed", route: null, rule: "Inputs required",
+            reason: "Manual review required. No business decision. Both inputs must be valid before any rule can apply."};
+  }
+  const limit = thresholds[mode];
+  if (score >= Number(limit)) {
+    return {state: "retain", route: "Retain human review", rule: "Threshold met",
+            reason: "The score " + score + " meets or exceeds the threshold of " + limit + "."};
+  }
+  if (mode === "Coverage" && kyc >= 3) {
+    return {state: "retain", route: "Retain human review", rule: "High priority override",
+            reason: "The score " + score + " is below " + limit + ". Coverage keeps every valid High priority alert for review."};
+  }
+  return {state: "dismiss", route: "Dismiss", rule: "Below threshold",
+          reason: "The score " + score + " is below " + limit + ". " +
+            (mode === "Coverage" ? "Standard priority has no override." : mode + " has no priority override.")};
+}
+
+function inputValue(id, message) {
+  const field = byId(id);
+  const error = byId(id + "-error");
+  const value = readValue(field.value, id === "kyc");
+  field.setAttribute("aria-invalid", String(value === null));
+  error.hidden = value !== null;
+  error.textContent = value === null ? message : "";
+  return value;
+}
+
+function render() {
+  const score = inputValue("score", "Enter a finite score from 0 to 1.");
+  const kyc = inputValue("kyc", "Enter a whole number from 0 to 6.");
+  const level = kyc === null ? "Unknown" : kyc >= 3 ? "High" : "Standard";
+  byId("priority").textContent = level;
+  byId("priority").dataset.level = level;
+  for (const [mode, button] of buttons) {
+    const result = evaluate(score, kyc, mode);
+    const label = result.route ?? "Not processed";
+    button.setAttribute("aria-pressed", String(mode === activeMode));
+    button.dataset.state = result.state;
+    button.querySelector(".decision").textContent = label;
+    button.querySelector(".rule").textContent = result.rule;
+    if (mode === activeMode) {
+      byId("result").dataset.state = result.state;
+      byId("active").textContent = mode + " policy";
+      byId("outcome").textContent = label;
+      byId("explanation").textContent = result.reason;
+    }
+  }
+}
+
+function resetExample() {
+  const example = examples[picker.selectedIndex];
+  byId("score").value = example.score ?? "";
+  byId("kyc").value = example.kyc;
+  activeMode = example.mode;
+  render();
+}
+
+for (const example of examples) picker.add(new Option(example.name));
+for (const [mode, limit] of Object.entries(thresholds)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mode";
+  button.dataset.mode = mode;
+  button.innerHTML = '<span><span class="name"></span><span class="threshold"></span><span class="rule"></span></span><span class="decision"></span>';
+  button.querySelector(".name").textContent = mode;
+  button.querySelector(".threshold").textContent = "Threshold " + limit;
+  button.addEventListener("click", () => { activeMode = mode; render(); });
+  buttons.set(mode, button);
+  byId("modes").appendChild(button);
+}
+for (const field of ["score", "kyc"]) byId(field).addEventListener("input", render);
+picker.addEventListener("change", resetExample);
+byId("reset").addEventListener("click", resetExample);
+picker.selectedIndex = 0;
+resetExample();
+</script>
+</body>
+</html>

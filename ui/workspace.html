@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>TrueFlag — Analyst Workspace</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="workspace/style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div>
+<div class="brand"><svg viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M4 3h23v17L15.5 32 4 20V3Z" stroke="currentColor" stroke-width="2.4"/><path d="m10 16 4 4 9-10" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>TrueFlag</div>
+<div class="brand-caption">REVIEW WORKSPACE</div></div>
+<nav aria-label="Main navigation">
+<button class="nav-btn active" data-view="workspace" aria-current="page">Case workspace</button>
+<button class="nav-btn" data-view="plan">System details</button></nav>
+<div class="side-footer">AI 894 · Team 3<br>Batch Routing &amp; Analyst Review</div></aside>
+<main class="main">
+<header class="topbar">
+<div class="small muted">TrueFlag / <strong id="breadcrumb" style="color:var(--ink)">Case workspace</strong></div>
+<div class="top-right">
+<button class="btn small" id="open-session" aria-haspopup="dialog">Data mode</button>
+<div class="role-control"><label for="role">Demo role</label>
+<select id="role" title="Choose Administrator to inspect TreeSHAP explanations, apply policies or export records. Demo roles do not authenticate users."><option value="analyst">Analyst</option><option value="admin">Administrator</option></select></div></div></header>
+<div class="content">
+<div id="storage-warning" class="storage-warning" role="status" hidden></div>
+<section id="workspace-view" aria-labelledby="page-title">
+<div class="intro">
+<div>
+<div class="eyebrow" id="batch-name"></div>
+<h1 id="page-title">Case review workspace</h1>
+<p id="workspace-intro">Review the case and save your assessment. Select Administrator to inspect available SHAP explanations.</p></div>
+<button id="export" class="btn" hidden data-help-text="Download submitted reviews and routing history for this batch. Excludes drafts, input fields and SHAP values. Keep your export private.">Export review records ↓</button></div>
+<div class="metrics" aria-label="Batch routing results">
+<button class="metric" data-filter="all">
+<div class="metric-num" id="count-total">—</div>
+<div class="metric-label">Cases in batch</div>
+<div class="metric-hint">View all cases</div></button>
+<button class="metric" data-filter="dismiss">
+<div class="metric-num" id="count-dismiss" style="color:var(--green)">—</div>
+<div class="metric-label"><svg class="route-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Dismissed</div>
+<div class="metric-hint">System routing outcome</div></button>
+<button class="metric" data-filter="retain">
+<div class="metric-num" id="count-retain" style="color:var(--blue)">—</div>
+<div class="metric-label"><svg class="route-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>Retained</div>
+<div class="metric-hint">Human review recommended</div></button>
+<button class="metric" data-filter="pending">
+<div class="metric-num" id="count-pending" style="color:var(--amber)">—</div>
+<div class="metric-label"><svg class="route-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.2"/></svg>Not processed</div>
+<div class="metric-hint">No routing decision produced</div></button>
+</div>
+<div class="workspace">
+<section class="panel queue" aria-label="Batch settings and case queue">
+<div class="mode-panel"><label class="field-label" for="mode" id="mode-label">Operating mode</label>
+<div id="mode-admin" hidden>
+<select id="mode"><option value="efficiency">Efficiency</option><option value="balanced">Balanced</option><option value="coverage">Coverage</option></select></div>
+<div id="mode-analyst" class="mode-readonly"><span id="mode-display">Balanced</span></div>
+<p id="mode-description" class="mode-description"></p>
+<button id="run-batch" class="btn primary" style="width:100%" hidden>Apply policy to — cases</button>
+<p id="pending-change" class="pending-change" hidden></p>
+<details class="mode-help">
+<summary>About the modes</summary>
+<p><b>Efficiency</b> — higher threshold to reduce review volume.</p>
+<p><b>Balanced</b> — lower threshold for greater capture in the study.</p>
+<p><b>Coverage</b> — Balanced routing plus retention of all KYC 3–6 cases with valid processing.</p>
+<p>All modes share the available scores and use the historical policy thresholds. Select Administrator to apply a different mode. Scores are not calibrated probabilities.</p></details></div>
+<div class="queue-header">
+<h2>Case queue</h2></div>
+<div class="queue-tools">
+<div class="queue-control"><label for="search">Find a case</label><input type="search" id="search" placeholder="Case ID or position" autocomplete="off"></div>
+<div class="queue-control"><label for="filter">Show</label>
+<select id="filter"><option value="attention">Needs attention</option><option value="all">All cases</option><option value="dismiss">Dismissed</option><option value="retain">Retained</option><option value="pending">Not processed</option><option value="completed">Review completed</option></select></div>
+<div class="queue-control"><label for="queue-sort">Sort by</label>
+<select id="queue-sort" title="Sort case queue"><option value="priority">High priority first</option><option value="score">Model score: highest first</option><option value="source">Batch order</option></select></div></div>
+<div id="search-hint" class="search-hint" hidden><span id="search-hint-text"></span>
+<button type="button" id="search-all-cases" class="btn small">Search all cases</button></div>
+<div id="review-progress" class="review-progress" aria-live="polite" aria-atomic="true"></div>
+<div class="queue-count" id="queue-count"></div>
+<div class="case-list" id="case-list"></div>
+<div class="queue-pagination">
+<button id="page-prev" class="btn small" aria-label="Previous page of cases">Previous</button><span id="page-label" aria-live="polite"></span>
+<button id="page-next" class="btn small" aria-label="Next page of cases">Next</button></div></section>
+<article class="panel" id="case-panel" aria-label="Selected case">
+<div class="case-header" id="case-header"></div>
+<div id="decision" class="decision" data-admin-only hidden></div>
+<div class="tabs" role="tablist" aria-label="Case tools">
+<button id="tab-notes" class="tab active" data-tab="notes" role="tab" aria-selected="true" aria-controls="case-content">Evidence</button>
+<button id="tab-regulation" class="tab" data-tab="regulation" role="tab" aria-selected="false" tabindex="-1" aria-controls="case-content">Reference guide</button>
+<button id="tab-activity" class="tab" data-tab="activity" role="tab" aria-selected="false" tabindex="-1" aria-controls="case-content">Activity</button></div>
+<div class="tab-body" id="case-content" role="tabpanel" aria-labelledby="tab-notes" tabindex="0"></div>
+<details class="review-area" id="review-area">
+<summary>Analyst review <span id="review-summary-state" class="small muted"></span></summary>
+<form id="review-form" autocomplete="off">
+<div class="review-state" id="review-state"></div>
+<p id="review-changed" class="changed-note" hidden></p>
+<div class="review-grid">
+<div><label class="field-label" for="outcome">Review status</label>
+<select id="outcome"><option value="">Choose a review status</option><option value="complete">Review completed</option><option value="continue">Continue review</option></select>
+<p class="hint">Continue review keeps the case open for further assessment.</p>
+<div id="sar-control" hidden style="margin-top:12px"><label class="field-label" for="sar-disposition">Human SAR disposition</label>
+<select id="sar-disposition"><option value="">Choose a disposition</option><option value="close">Close — no SAR recommended</option><option value="recommend">Recommend SAR filing</option></select>
+<p class="hint">The workspace records a recommendation. No SAR is filed.</p></div></div>
+<div><label class="field-label" for="review-note">Review note <span class="muted" style="font-weight:400">(optional)</span></label>
+<textarea id="review-note" spellcheck="false" autocomplete="off" maxlength="2000" placeholder="Record your assessment or what needs further review…"></textarea></div></div>
+<div class="review-actions"><span id="draft-status">Save to record your assessment.</span>
+<button type="submit" class="btn primary">Save review</button></div></form></details>
+</article>
+<div class="panel empty" id="empty-selection" hidden><strong>No cases match this view</strong>Choose another filter or clear the search.</div>
+</div>
+<p class="footer" id="session-info">Reviews are saved in this browser. Administrators can export saved records.</p>
+</section>
+<section id="plan-view" hidden aria-labelledby="plan-title">
+<div class="intro">
+<div>
+<div class="eyebrow">System details</div>
+<h1 id="plan-title">From alert to recorded review.</h1>
+<p>How to use the workspace, interpret its results, and inspect their sources.</p></div><span class="badge">Research portfolio</span></div>
+<div class="plan-grid">
+<section class="panel plan-card">
+<h2>Using the workspace</h2>
+<ol class="plan-steps">
+<li><b>Choose a policy.</b> Balanced is the default. In the Administrator demo role, select a mode and apply it to the full batch. The model and scores stay fixed.</li>
+<li><b>Find a case.</b> Search by case ID, filter by route or review status, and sort by priority, score or batch order. If a match is outside the current filter, use Search all cases. The queue shows 25 cases per page. Review progress covers the full batch.</li>
+<li><b>Inspect the evidence.</b> Review the source facts and available notes. To see how individual fields affect the score, select Administrator under Demo role.<span data-admin-only hidden> The decision panel shows the score, policy threshold and any Coverage override.</span></li>
+<li><b>Record your assessment.</b> Use Go to review to reach the form. Save Continue review, or complete the review with a human SAR disposition. Use Reopen for review beside a dismissed case’s status to return it to the attention queue.</li></ol>
+<p class="hint">The role selector changes visibility without authentication.</p></section>
+<section class="panel plan-card">
+<h2>Reading a case</h2>
+<p data-admin-only hidden><b>Decision explanation</b> shows how the score, threshold and priority rule produced the route. Open <b>Compare this case across modes</b> to see how each policy treats the same score.</p>
+<p data-local-explanation-only hidden><b>Main scoring factors</b> shows how the inputs moved the score up or down from the model’s reference score. Select a field to find its value in Evidence. Open <b>All 27 factors and calculation</b> to check the sum.</p>
+<p><b>Evidence</b> contains a factual overview, formatted structured values and available source notes. Structured evidence starts collapsed. Select a field reference to open its row. Hover or focus a field name for its definition. Missing values display as Not available. Open <b>Original source values</b> to inspect the values supplied for this case.</p>
+<p><b>Reference guide</b> links review questions to evidence in this case. <b>Activity</b> keeps policy applications and submitted human reviews separate.</p>
+<p><b>Review priority:</b> KYC 0–2 is Standard. KYC 3–6 is High. These are project-defined groups. Standard priority does not imply a low model score. Each case ID identifies one record.</p></section>
+<section class="panel plan-card">
+<h2>Decision and review records</h2>
+<p><b>System route:</b> Dismiss or Retain human review. <b>Analyst status:</b> Continue review or Review completed. <b>Human SAR disposition:</b> Close — no SAR recommended, or Recommend SAR filing.</p>
+<p>These are separate records. Reopening a dismissed case adds a human Continue review action without rewriting the system route. Completion requires an explicit disposition. The workspace never files a SAR.</p>
+<p>Not processed means no route was produced. It requires manual attention and is never counted as a dismissal. New policy applications preserve reviews and drafts. A completed review is flagged for recheck if its route changes.</p></section>
+<section class="panel plan-card">
+<h2>Scores in the workspace</h2>
+<p id="session-name"></p>
+<p>The demonstration model is an independent 96-tree Random Forest trained on 4,096 invented examples. Its artificial target illustrates scoring and has no SAR interpretation. Of 84 fictional cases, 81 have scores. Three are deliberately unscored.</p>
+<details class="data-details" id="local-explanation-method">
+<summary>Case-level TreeSHAP and validation</summary>
+<p>The demo uses SHAP 0.51.0 and training path counts. Starting at the forest reference, add the 41 signed effects after grouping them by the 27 original fields. The sum must reconstruct the class-1 score within 1e-8. Positive values raise the score relative to the reference. A threshold or priority rule determines routing separately.</p>
+<p>Grouping can hide offsetting effects. Correlated inputs can share credit. These contributions cannot establish causation or determine a human disposition. Local research imports supply their own scores and optional explanations. Arithmetic checks alone cannot certify their origin.</p></details>
+<p>The workspace reads saved results. No scoring, retrieval or generation service runs here.</p></section>
+<section class="panel plan-card plan-wide">
+<div class="section-line">
+<h2>Session and policy history</h2>
+<button class="btn small" id="reset" data-admin-only hidden>Reset session</button></div>
+<p id="storage-mode"></p>
+<div id="run-history" class="run-list"></div>
+<p class="hint">Export includes submitted reviews and routing records. Keep the JSON private. Drafts, raw input fields, source notes and SHAP vectors are excluded. The role selector controls visibility only.</p></section>
+<section class="panel plan-card plan-wide">
+<h2>Historical study · model and evaluation</h2>
+<div class="system-summary">
+<div><span>Selected model</span><strong>Random Forest</strong><small>300 trees · minimum leaf size 5</small></div>
+<div><span>Development</span><strong>6,000 records</strong><small>Internal stratified five-fold evaluation</small></div>
+<div><span>Final evaluation</span><strong>4,000 records</strong><small>410 SAR positives · 56 High positives</small></div></div>
+<p>These historical results are separate from all workspace batches. RF remained selected after the bounded comparison of 12 candidate configurations. Model and policy choices used development predictions. The selected model was fitted on all 6,000 development records, with thresholds frozen before final evaluation.</p>
+<details class="data-details">
+<summary>Selection protocol, data and scope</summary>
+<p>Five internal folds were stratified by SAR × priority. Out-of-fold predictions were used to maximize review reduction while meeting capture floors. Eligible candidates had to meet all three modes’ point-estimate targets and complete scoring. The selection rule prioritized Balanced review reduction, then mean fold average precision.</p>
+<p>The study used the DataRobot synthetic AML sample. Its alert, SAR and KYC fields fit this system’s alert-triage workflow. The 4,000 evaluation records combine the original 2,000 policy-development and 2,000 reserved-evaluation records.</p>
+<p>The RF pipeline uses 27 original predictors, train-fitted one-hot encoding for state and KYC, and native missing-income handling. SAR, source notes, constant fields, technical identifiers, split labels and derived priority are excluded from scoring. Only aggregate historical results are included.</p>
+<p>The evaluation population had prior remote exposure. The refinement comparison came after the initial evaluation. The selected forest led the next eligible model by one development dismissal under Balanced (4,638 versus 4,637). These internal estimates cannot establish superiority or future performance.</p></details>
+<section id="study" aria-label="Historical study results">
+<h3>Frozen evaluation on 4,000 synthetic alerts</h3>
+
+<div class="demo-evaluation" data-admin-only hidden>
+<div class="section-line"><label for="study-mode">Historical policy</label><select id="study-mode"><option>Efficiency</option><option selected>Balanced</option><option>Coverage</option></select></div>
+<div class="evaluation-grid">
+<div class="evaluation-card">
+<div class="evaluation-card-heading">
+<h2>Review reduction</h2>
+<button id="metric-info" class="info-button" aria-label="About review reduction">i</button></div>
+<strong class="evaluation-value" id="reduction">—</strong>
+<p class="evaluation-detail" id="reduction-detail"></p></div>
+<div class="evaluation-card">
+<div class="evaluation-card-heading">
+<h2>Overall SAR capture</h2>
+<button id="overall-info" class="info-button" aria-label="About overall SAR capture">i</button></div>
+<strong class="evaluation-value" id="overall-capture">—</strong>
+<p class="evaluation-detail" id="overall-detail"></p></div>
+<div class="evaluation-card">
+<div class="evaluation-card-heading">
+<h2>High-priority SAR capture</h2>
+<button id="priority-info" class="info-button" aria-label="About high-priority SAR capture">i</button></div>
+<strong class="evaluation-value" id="priority-capture">—</strong>
+<p class="evaluation-detail" id="capture-detail"></p></div></div>
+<p class="hint">This selector reads the historical table below. It has no effect on the active queue.</p></div>
+<div class="policy-table-wrap" tabindex="0">
+<table class="plan-table"><thead>
+<tr><th>Policy</th><th>Threshold</th><th>Retained</th><th>Dismissed</th><th>Reduction</th><th>SAR retained</th><th>High SAR retained</th></tr></thead><tbody>
+<tr><td>Efficiency</td><td>0.19088491043724937</td><td>934</td><td>3,066</td><td>76.65%</td><td>378 / 410</td><td>52 / 56</td></tr>
+<tr><td>Balanced</td><td>0.16040515630453706</td><td>1,004</td><td>2,996</td><td>74.90%</td><td>400 / 410</td><td>56 / 56</td></tr>
+<tr><td>Coverage</td><td>0.16040515630453706</td><td>1,460</td><td>2,540</td><td>63.50%</td><td>400 / 410</td><td>56 / 56</td></tr>
+</tbody></table></div>
+<p class="hint">No processing failures occurred in this evaluation. Review reduction counts dismissals across all alerts. Capture counts retained SAR positives within each positive population. All 56 High positives were retained under Balanced, with a descriptive 95% Wilson interval of 93.58% to 100%. SAR is a source disposition. It cannot establish guilt or justify closing a case.</p></section></section>
+<section class="panel plan-card plan-wide" data-admin-only hidden>
+<h2>Historical study · global model reliance</h2>
+<p>Global permutation importance measures how much average precision falls when a predictor is shuffled. Larger drops indicate greater model reliance across the development folds.</p><figure class="importance-chart"><figcaption>Top six predictors · mean decrease in average precision</figcaption>
+<div class="importance-row"><span title="totalMerchCred90d">Total merchant credits</span>
+<div class="importance-track">
+<div style="width:100.000%"></div></div><strong>0.2304</strong></div>
+<div class="importance-row"><span title="nbrCustReqRefunds90d">Customer refund requests</span>
+<div class="importance-track">
+<div style="width:17.221%"></div></div><strong>0.0397</strong></div>
+<div class="importance-row"><span title="totalRefundsToCust90d">Customer refund amount</span>
+<div class="importance-track">
+<div style="width:7.120%"></div></div><strong>0.0164</strong></div>
+<div class="importance-row"><span title="avgTxnSize90d">Average transaction size</span>
+<div class="importance-track">
+<div style="width:6.097%"></div></div><strong>0.0141</strong></div>
+<div class="importance-row"><span title="overpaymentAmt90d">Overpayment amount</span>
+<div class="importance-track">
+<div style="width:5.816%"></div></div><strong>0.0134</strong></div>
+<div class="importance-row"><span title="totalSpend90d">Total spending</span>
+<div class="importance-track">
+<div style="width:3.733%"></div></div><strong>0.0086</strong></div></figure>
+<p class="hint">Five held-out development folds × 10 repeats per predictor. This global diagnostic cannot explain one case or establish causation. Correlated predictors can share or mask importance.</p>
+<details class="data-details">
+<summary>All 27 predictors and variability</summary>
+<div class="policy-table-wrap">
+<table class="plan-table"><thead>
+<tr><th>Original predictor</th><th>Mean AP decrease</th><th>Descriptive SD</th></tr></thead><tbody>
+<tr><td>totalMerchCred90d</td><td>0.2304</td><td>0.0240</td></tr>
+<tr><td>nbrCustReqRefunds90d</td><td>0.0397</td><td>0.0056</td></tr>
+<tr><td>totalRefundsToCust90d</td><td>0.0164</td><td>0.0084</td></tr>
+<tr><td>avgTxnSize90d</td><td>0.0141</td><td>0.0169</td></tr>
+<tr><td>overpaymentAmt90d</td><td>0.0134</td><td>0.0098</td></tr>
+<tr><td>totalSpend90d</td><td>0.0086</td><td>0.0148</td></tr>
+<tr><td>nbrPaymentsCashLike90d</td><td>0.0046</td><td>0.0120</td></tr>
+<tr><td>overpaymentInd90d</td><td>0.0029</td><td>0.0064</td></tr>
+<tr><td>kycRiskScore</td><td>0.0023</td><td>0.0047</td></tr>
+<tr><td>nbrMerchCreditsWoOffsettingPurch</td><td>0.0020</td><td>0.0100</td></tr>
+<tr><td>income</td><td>0.0010</td><td>0.0082</td></tr>
+<tr><td>state</td><td>0.0009</td><td>0.0039</td></tr>
+<tr><td>nbrPurchases90d</td><td>0.0006</td><td>0.0117</td></tr>
+<tr><td>indOwnsHome</td><td>0.0006</td><td>0.0032</td></tr>
+<tr><td>nbrMerchCredits90d</td><td>0.0006</td><td>0.0132</td></tr>
+<tr><td>nbrPayments90d</td><td>0.0004</td><td>0.0024</td></tr>
+<tr><td>PEP</td><td>0.0000</td><td>0.0000</td></tr>
+<tr><td>tenureMonths</td><td>-0.0001</td><td>0.0070</td></tr>
+<tr><td>totalPaymentAmt90d</td><td>-0.0002</td><td>0.0102</td></tr>
+<tr><td>creditScore</td><td>-0.0003</td><td>0.0083</td></tr>
+<tr><td>nbrDistinctMerch90d</td><td>-0.0004</td><td>0.0062</td></tr>
+<tr><td>nbrCollections3y</td><td>-0.0006</td><td>0.0021</td></tr>
+<tr><td>maxRevolveLine</td><td>-0.0007</td><td>0.0071</td></tr>
+<tr><td>nbrWebLogins90d</td><td>-0.0009</td><td>0.0063</td></tr>
+<tr><td>nbrPointRed90d</td><td>-0.0024</td><td>0.0045</td></tr>
+<tr><td>nbrMerchCreditsRndDollarAmt90d</td><td>-0.0025</td><td>0.0062</td></tr>
+<tr><td>nbrInquiries1y</td><td>-0.0039</td><td>0.0078</td></tr></tbody></table></div>
+<p class="hint">Each SD summarizes 50 fold-and-repeat measurements. It does not estimate a confidence interval. Results reuse the saved development-fold RF models, with no refitting.</p></details></section></div></section>
+</div></main></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript>
+<p style="padding:24px">Enable JavaScript to use this local interactive prototype.</p></noscript>
+<div id="field-tooltip" class="field-tooltip" role="tooltip" hidden></div>
+<dialog id="session-dialog" aria-labelledby="dialog-title">
+<h2 id="dialog-title">Data mode</h2>
+<p id="active-batch"></p>
+<p><strong>Demonstration</strong><br>Explore fictional alerts with saved predictions and TreeSHAP. Reviews stay in this browser when storage is available.</p>
+<p><strong>Local research</strong><br>Open one authorized TrueFlag JSON batch. Imported cases and their reviews stay in this tab’s memory. Switching batches or reloading clears them. Export submitted work first.</p>
+<label for="local-file" class="field-label">Local research batch · JSON up to 16 MiB</label>
+<input id="local-file" type="file" accept=".json,application/json">
+<p class="hint">Choose examples/local_batch.json to try this workflow with four fictional cases.</p>
+<p id="import-error" role="alert" hidden></p>
+<div class="dialog-buttons">
+<button id="close-session" class="btn small">Cancel</button>
+<button class="btn small" id="use-demo">Return to demo</button>
+<button class="btn primary small" id="load-file">Open local batch</button></div>
+</dialog>
+<script src="workspace/batch.js"></script>
+<script src="workspace/demo.js"></script>
+<script src="workspace/app.js"></script>
+</body></html>
