@@ -1,0 +1,2 @@
+candidate_id,model,n_total,n_scored,n_failed,score_threshold,average_precision,roc_auc,precision,recall,f1,tn,fp,fn,tp,f2,classification_population
+RF_base,RF,4000,4000,0,0.5,0.62720321145909408,0.94763978531150217,0.68482490272373542,0.42926829268292682,0.52773613193403301,3509,81,234,176,0.46389035318924615,successfully scored cases only

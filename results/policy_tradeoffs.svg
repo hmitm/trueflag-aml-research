@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1000 440" font-family="Arial, sans-serif"><title>How much review does each policy retain?</title>
+<rect x="0" y="0" width="1000.0000" height="440" fill="#f6f9fa" rx="3"/>
+<text x="40" y="55" text-anchor="start" font-size="30" font-weight="700" fill="#132f46">How much review does each policy retain?</text>
+<text x="40" y="89" text-anchor="start" font-size="19" font-weight="400" fill="#425c71">Evaluation  /  4,000 synthetic alerts  /  Shared Random Forest scores</text>
+<text x="40" y="140" text-anchor="start" font-size="17" font-weight="700" fill="#425c71">Policy</text>
+<text x="218" y="140" text-anchor="start" font-size="17" font-weight="700" fill="#425c71">Retained for review</text>
+<text x="727" y="140" text-anchor="end" font-size="17" font-weight="700" fill="#425c71">Dismissed</text>
+<text x="952" y="140" text-anchor="end" font-size="17" font-weight="700" fill="#425c71">SAR-positive retained</text>
+<text x="40" y="186" text-anchor="start" font-size="22" font-weight="700" fill="#132f46">Efficiency</text>
+<rect x="218" y="165" width="245.0000" height="24" fill="#dde8ec" rx="3"/>
+<rect x="218" y="165" width="57.2075" height="24" fill="#006f6a" rx="3"/>
+<text x="553" y="186" text-anchor="end" font-size="22" font-weight="700" fill="#006f6a">934</text>
+<text x="727" y="186" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">76.65%</text>
+<text x="952" y="186" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">378 / 410</text>
+<text x="40" y="258" text-anchor="start" font-size="22" font-weight="700" fill="#132f46">Balanced</text>
+<rect x="218" y="237" width="245.0000" height="24" fill="#dde8ec" rx="3"/>
+<rect x="218" y="237" width="61.4950" height="24" fill="#006f6a" rx="3"/>
+<text x="553" y="258" text-anchor="end" font-size="22" font-weight="700" fill="#006f6a">1,004</text>
+<text x="727" y="258" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">74.90%</text>
+<text x="952" y="258" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">400 / 410</text>
+<text x="40" y="330" text-anchor="start" font-size="22" font-weight="700" fill="#132f46">Coverage</text>
+<rect x="218" y="309" width="245.0000" height="24" fill="#dde8ec" rx="3"/>
+<rect x="218" y="309" width="89.4250" height="24" fill="#006f6a" rx="3"/>
+<text x="553" y="330" text-anchor="end" font-size="22" font-weight="700" fill="#006f6a">1,460</text>
+<text x="727" y="330" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">63.50%</text>
+<text x="952" y="330" text-anchor="end" font-size="22" font-weight="700" fill="#132f46">400 / 410</text>
+<rect x="40" y="381" width="920.0000" height="1" fill="#bed2dc" rx="3"/>
+<text x="40" y="415" text-anchor="start" font-size="17" font-weight="400" fill="#425c71">Bar length shows the share retained. Coverage adds 456 reviews over Balanced with the same SAR capture.</text>
+</svg>

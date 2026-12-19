@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1000 440" font-family="Arial, sans-serif"><title>Which predictors did the forest rely on?</title>
+<rect x="0" y="0" width="1000.0000" height="440" fill="#f6f9fa" rx="3"/>
+<text x="40" y="55" text-anchor="start" font-size="30" font-weight="700" fill="#132f46">Which predictors did the forest rely on?</text>
+<text x="40" y="89" text-anchor="start" font-size="19" font-weight="400" fill="#425c71">Development  /  Mean drop in average precision after permutation  /  Six largest values</text>
+<text x="40" y="136" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">totalMerchCred90d</text>
+<rect x="312" y="120" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="120" width="460.8740" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="136" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.2304</text>
+<text x="40" y="179" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">nbrCustReqRefunds90d</text>
+<rect x="312" y="163" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="163" width="79.3670" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="179" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.0397</text>
+<text x="40" y="222" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">totalRefundsToCust90d</text>
+<rect x="312" y="206" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="206" width="32.8155" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="222" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.0164</text>
+<text x="40" y="265" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">avgTxnSize90d</text>
+<rect x="312" y="249" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="249" width="28.1001" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="265" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.0141</text>
+<text x="40" y="308" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">overpaymentAmt90d</text>
+<rect x="312" y="292" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="292" width="26.8028" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="308" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.0134</text>
+<text x="40" y="351" text-anchor="start" font-size="18" font-weight="700" fill="#132f46">totalSpend90d</text>
+<rect x="312" y="335" width="500.0000" height="18" fill="#dde8ec" rx="3"/>
+<rect x="312" y="335" width="17.2030" height="18" fill="#006f6a" rx="3"/>
+<text x="946" y="351" text-anchor="end" font-size="19" font-weight="700" fill="#132f46">0.0086</text>
+<rect x="40" y="381" width="920.0000" height="1" fill="#bed2dc" rx="3"/>
+<text x="40" y="415" text-anchor="start" font-size="17" font-weight="400" fill="#425c71">Each bar averages 10 shuffles in each of five validation folds. The scale runs from 0 to 0.25 AP units.</text>
+</svg>
