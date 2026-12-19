@@ -1,6 +1,6 @@
 # Contributions
 
-I’m Zheng Tang. This repository presents my work on alert routing within the Penn State AI 894 Team 3 capstone. Team 3 provided the broader project and integrated application. The scope here is the research I contributed and an offline demonstration of the policies.
+I’m Zheng. This repository presents my work on alert routing within the Penn State AI 894 Team 3 capstone. Team 3 provided the broader project and integrated application. The scope here is the research I contributed and an offline demonstration of the policies.
 
 | Research contribution | Implementation and evidence |
 | --- | --- |
